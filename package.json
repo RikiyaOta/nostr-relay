@@ -1,0 +1,12 @@
+{
+  "name": "nostr-relay",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "nostr-tools": "2.27.0",
+    "wrangler": "4.176.1"
+  },
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

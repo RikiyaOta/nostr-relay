@@ -1,0 +1,49 @@
+# PR のチェック。鍵は使わない。
+# リレーは wrangler dev で実際に動かし、WebSocket でつないで確かめる（tests/）
+name: check
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # ツールは mise.toml と mise.lock のとおりに入れる。食い違っていれば、ここで失敗する。
+      # キャッシュは、鍵を使わないこのワークフローだけで使う
+      - uses: jdx/mise-action@v5.5.0
+        with:
+          version: 2026.12.12
+
+      - name: ツールの版
+        run: |
+          grep '^rust = ' mise.toml
+          rustc --version
+          node --version
+          worker-build --version
+
+      - run: npm ci
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test --locked
+
+      # 設定ファイルの build.command で Wasm をビルドし、デプロイできる形になるかを見る（送信はしない）
+      - name: Wasm のビルド
+        run: npx wrangler deploy --dry-run
+
+      - name: 結合テスト
+        run: npm test

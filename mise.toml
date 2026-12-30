@@ -1,0 +1,19 @@
+[tools]
+rust = { version = "1.100.1", profile = "minimal", components = "rustfmt,clippy", targets = "wasm32-unknown-unknown" }
+node = "26.15.1"
+"cargo:worker-build" = "0.10.0"
+# worker-build が既定では自分でダウンロードするもの（チェックサムの確認がない）。ここで固定し、下の env で使わせる。
+# wasm-bindgen の版は、Cargo.lock の wasm-bindgen と同じにする
+"http:wasm-bindgen" = { version = "0.2.131", url = "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.131/wasm-bindgen-0.2.131-x86_64-unknown-linux-musl.tar.gz", checksum = "sha256:98086fb6ceb07d67906c476c7d1ea86fa1a0c6b8ccf5d1023acdaf7088fec862" }
+"http:binaryen" = { version = "134.a", url = "https://github.com/WebAssembly/binaryen/releases/download/version_134.a/binaryen-version_134.a-x86_64-linux.tar.gz", checksum = "sha256:1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd", bin_path = "binaryen-version_134.a/bin" }
+
+[env]
+WASM_BINDGEN_BIN = "wasm-bindgen"
+WASM_OPT_BIN = "wasm-opt"
+
+[settings]
+lockfile = true
+locked = true
+minimum_release_age = "3d"
+# runner に入っている cargo-binstall でビルド済みの別物を取らず、Cargo.lock どおりにソースから作る
+cargo.binstall = false
