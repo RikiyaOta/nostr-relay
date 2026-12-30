@@ -21,7 +21,8 @@
 - `mise.toml` の `wasm-bindgen` は、`Cargo.lock` の `wasm-bindgen` と同じ版にする。
 - **公開から3日たっていない版は使わない。** mise の設定が効かないもの（推移的な依存を含むクレートと npm パッケージ、action）も、公開日を確かめて同じ基準にする。npm は `npm install --before=<3日前の日付>` で入れる。
 - cargo は `--locked` を付けて動かす。
-- action はタグで書き、`gh actions-lock` で `.github/workflows/actions.lock` を更新する。手で書き換えない。`gh actions-lock` を実行できない環境では、オーナーに実行を頼む。
+- action はタグで書き、`gh actions-lock` で `.github/workflows/actions.lock` を更新する。中身を自分で考えて書き換えない。
+- `gh actions-lock` を実行できない環境（web 版の Claude Code など）では、ワークフローの変更を PR に push する。CI の `actions-lock` が公式ツールで生成してログに出すので、その中身を変えずにコミットし、ログの SHA-256 と同じことを確かめる。
 - 鍵を使う `deploy` では、GitHub Actions のキャッシュを使わない。
 
 ## 作業の進め方
