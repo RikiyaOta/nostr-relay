@@ -1,0 +1,25 @@
+[package]
+name = "nostr-relay"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+description = "自分の Nostr イベントを保管する、自分専用リレー"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+nostr = "=0.45.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "=0.2.131" # worker のマクロが直接参照する
+worker = "=0.10.0"
+
+[dev-dependencies]
+nostr = { version = "=0.45.12", features = ["os-rng"] } # テスト用の鍵をその場で作る
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
