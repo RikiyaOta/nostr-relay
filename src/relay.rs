@@ -79,7 +79,6 @@ fn reply(text: &str) -> Value {
 mod tests {
     use super::*;
 
-
     fn reason(event: &Value) -> String {
         reply(&json!(["EVENT", event]).to_string())[3]
             .as_str()
