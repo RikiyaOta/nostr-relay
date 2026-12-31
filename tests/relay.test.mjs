@@ -53,6 +53,7 @@ test("NIP-11 の JSON と案内文を返す", async () => {
   const info = await res.json();
   assert.equal(info.pubkey, owner);
   assert.deepEqual(info.supported_nips, [1, 9, 11, 40, 70]);
+  assert.match(info.version, /^\d+\.\d+\.\d+\+dev$/);
   assert.equal(info.limitation.restricted_writes, true);
   assert.equal(info.limitation.max_message_length, 1024 * 1024);
   assert.equal((await (await fetch(relay.http)).text()).trim().split("\n").length, 1);

@@ -5,14 +5,14 @@ use worker::{Response, Result};
 
 use crate::limits::*;
 
-pub fn response(owner_pubkey: &str) -> Result<Response> {
+pub fn response(owner_pubkey: &str, commit: &str) -> Result<Response> {
     let body = json!({
         "name": "relay.rikiyaota.kyoto",
         "description": "A personal relay that stores only its owner's events. Anyone can read.",
         "pubkey": owner_pubkey,
         "supported_nips": [1, 9, 11, 40, 70],
         "software": "https://github.com/RikiyaOta/nostr-relay",
-        "version": env!("CARGO_PKG_VERSION"),
+        "version": format!("{}+{commit}", env!("CARGO_PKG_VERSION")),
         "limitation": {
             "max_message_length": MAX_MESSAGE_BYTES,
             "max_subscriptions": MAX_SUBSCRIPTIONS,

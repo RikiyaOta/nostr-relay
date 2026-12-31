@@ -35,7 +35,10 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
         return nip11::with_cors(Response::empty()?.with_status(204));
     }
     if header(&req, "Accept")?.contains("application/nostr+json") {
-        return nip11::response(&env.var("OWNER_PUBKEY")?.to_string());
+        return nip11::response(
+            &env.var("OWNER_PUBKEY")?.to_string(),
+            &env.var("COMMIT")?.to_string(),
+        );
     }
     Response::ok(GUIDE)
 }
