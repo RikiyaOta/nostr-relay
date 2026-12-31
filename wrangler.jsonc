@@ -10,7 +10,9 @@
   "build": { "command": "command -v wasm-bindgen && command -v wasm-opt && worker-build --release --locked" },
   "vars": {
     // オーナーの公開鍵（hex）。このリレーに書き込めるのは、この鍵で署名したイベントだけ
-    "OWNER_PUBKEY": "621fee9252d1b6c274ec68a10aa1cf13519d74b4459f13dea60a5cfd68c56181"
+    "OWNER_PUBKEY": "621fee9252d1b6c274ec68a10aa1cf13519d74b4459f13dea60a5cfd68c56181",
+    // NIP-11 の version に付ける。デプロイのときにコミットの SHA で上書きする（deploy.yml）
+    "COMMIT": "dev"
   },
   "durable_objects": {
     "bindings": [{ "name": "RELAY", "class_name": "Relay" }]
