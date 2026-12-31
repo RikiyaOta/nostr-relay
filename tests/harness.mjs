@@ -1,10 +1,11 @@
 // wrangler dev で実物のリレーを動かし、WebSocket でつなぐための道具
 
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { globSync, mkdtempSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const TIMEOUT_MS = 15_000;
@@ -52,6 +53,14 @@ export async function startRelay({ owner, dir = mkdtempSync(join(tmpdir(), "nost
   };
 }
 
+/** リレーの SQLite を読み取り専用で開く */
+export function openDatabase(dir) {
+  const files = globSync("**/*.sqlite", { cwd: dir }).map((f) => new DatabaseSync(join(dir, f), { readOnly: true }));
+  const found = files.find((db) => db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'events'").get());
+  if (!found) throw new Error("events 表のある SQLite が見つからない");
+  return found;
+}
+
 async function connect(url) {
   const ws = new WebSocket(url);
   const inbox = [];
@@ -88,6 +97,25 @@ async function connect(url) {
       client.send(["EVENT", event]);
       const [, , ok, reason] = await client.next((m) => m[0] === "OK" && m[1] === event.id);
       return [ok, reason];
+    },
+    /** REQ を送り、EOSE までに届いた保存済みのイベントを返す */
+    async query(id, ...filters) {
+      client.send(["REQ", id, ...filters]);
+      const events = [];
+      for (;;) {
+        const m = await client.next((m) => m[1] === id && ["EVENT", "EOSE", "CLOSED"].includes(m[0]));
+        if (m[0] === "CLOSED") throw new Error(m[2]);
+        if (m[0] === "EOSE") return events;
+        events.push(m[2]);
+      }
+    },
+    /** 購読に新着が1件届くのを待つ */
+    live: async (id) => (await client.next((m) => m[0] === "EVENT" && m[1] === id))[2],
+    /** ここまでに送ったメッセージが処理され、購読に何も届いていないことを確かめる */
+    async quiet(id) {
+      client.send(["REQ", "fence", { ids: [] }]);
+      await client.next((m) => m[0] === "EOSE" && m[1] === "fence");
+      return !inbox.some((m) => m[0] === "EVENT" && m[1] === id);
     },
   };
   return client;

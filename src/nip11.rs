@@ -3,15 +3,28 @@
 use serde_json::json;
 use worker::{Response, Result};
 
+use crate::limits::*;
+
 pub fn response(owner_pubkey: &str) -> Result<Response> {
     let body = json!({
         "name": "relay.rikiyaota.kyoto",
         "description": "A personal relay that stores only its owner's events. Anyone can read.",
         "pubkey": owner_pubkey,
-        "supported_nips": [11],
+        "supported_nips": [1, 9, 11, 40, 70],
         "software": "https://github.com/RikiyaOta/nostr-relay",
         "version": env!("CARGO_PKG_VERSION"),
-        "limitation": { "restricted_writes": true },
+        "limitation": {
+            "max_message_length": MAX_MESSAGE_BYTES,
+            "max_subscriptions": MAX_SUBSCRIPTIONS,
+            "max_filters": MAX_FILTERS,
+            "max_subid_length": MAX_SUBSCRIPTION_ID_CHARS,
+            "max_limit": MAX_LIMIT,
+            "default_limit": MAX_LIMIT,
+            "created_at_upper_limit": MAX_FUTURE_SECONDS,
+            "auth_required": false,
+            "payment_required": false,
+            "restricted_writes": true,
+        },
     });
     let response = Response::ok(body.to_string())?;
     response
